@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Workday — My Team</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f5f5f5;
+    color: #2a2a2a;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Top Nav (matches workday-terminate.html) */
+  .topnav {
+    background: #1c1c1c;
+    color: #fff;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 3px solid #f38b00;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    color: #f38b00;
+    margin-right: 32px;
+  }
+  .logo span { color: #fff; font-weight: 400; }
+  .nav-search { flex: 1; max-width: 480px; position: relative; }
+  .nav-search input {
+    width: 100%; height: 32px; border-radius: 16px; border: none;
+    padding: 0 12px 0 36px; background: #2c2c2c; color: #fff; font-size: 13px;
+  }
+  .nav-search input::placeholder { color: #999; }
+  .nav-search::before {
+    content: "🔍"; position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); font-size: 12px; opacity: 0.7;
+  }
+  .nav-icons { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .nav-icons div {
+    width: 32px; height: 32px; border-radius: 50%; background: #2c2c2c;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+  }
+  .nav-icons .avatar { background: #f38b00; color: #1c1c1c; font-weight: 700; font-size: 12px; }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    background: #fff; padding: 12px 32px; border-bottom: 1px solid #e5e5e5;
+    font-size: 12px; color: #666;
+  }
+  .breadcrumb a { color: #0875e1; text-decoration: none; }
+  .breadcrumb .sep { margin: 0 6px; color: #999; }
+
+  /* Page Header */
+  .page-header {
+    background: #fff; padding: 20px 32px; border-bottom: 1px solid #e5e5e5;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .page-title { font-size: 22px; font-weight: 600; color: #1c1c1c; }
+  .page-subtitle { font-size: 13px; color: #666; margin-top: 4px; }
+  .page-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 8px 18px; border-radius: 3px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: all 0.15s;
+  }
+  .btn-secondary { background: #fff; color: #444; border-color: #c5c5c5; }
+  .btn-secondary:hover { background: #f5f5f5; }
+  .btn-primary { background: #0875e1; color: #fff; }
+  .btn-primary:hover { background: #0667c4; }
+
+  /* Main layout */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 32px;
+  }
+
+  /* Stat row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 4px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+  .stat-meta {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+  }
+
+  /* Team list */
+  .team-section {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .filter-bar input {
+    height: 30px;
+    width: 220px;
+    border: 1px solid #c5c5c5;
+    border-radius: 3px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .filter-bar select {
+    height: 30px;
+    border: 1px solid #c5c5c5;
+    border-radius: 3px;
+    padding: 0 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  table.team {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.team thead th {
+    background: #fafafa;
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  table.team tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.1s;
+  }
+  table.team tbody tr:hover {
+    background-color: #fafbfc;
+  }
+  table.team tbody tr:last-child {
+    border-bottom: none;
+  }
+  table.team td {
+    padding: 12px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .av-1 { background: linear-gradient(135deg, #f38b00 0%, #d97400 100%); }
+  .av-2 { background: linear-gradient(135deg, #0875e1 0%, #0556a8 100%); }
+  .av-3 { background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); }
+  .av-4 { background: linear-gradient(135deg, #8e24aa 0%, #6a1b9a 100%); }
+  .av-5 { background: linear-gradient(135deg, #e53935 0%, #c62828 100%); }
+  .av-6 { background: linear-gradient(135deg, #00838f 0%, #006064 100%); }
+
+  .person-name {
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+  .person-meta {
+    font-size: 12px;
+    color: #888;
+    margin-top: 1px;
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-active { background: #e8f5e9; color: #2e7d32; }
+  .status-leave { background: #fff3e5; color: #b85c00; }
+
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .action-btn {
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid #c5c5c5;
+    background: #fff;
+    color: #444;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .action-btn:hover {
+    background: #f5f5f5;
+  }
+  .action-btn.danger {
+    color: #c62828;
+    border-color: #f0bcbc;
+  }
+  .action-btn.danger:hover {
+    background: #fdecea;
+    border-color: #c62828;
+  }
+
+  .menu-dot {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 16px;
+    color: #666;
+    border-radius: 3px;
+  }
+  .menu-dot:hover { background: #f0f0f0; }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="logo">workday<span>.</span></div>
+  <div class="nav-search">
+    <input type="text" placeholder="Search...">
+  </div>
+  <div class="nav-icons">
+    <div title="Inbox">✉</div>
+    <div title="Notifications">🔔</div>
+    <div title="Help">?</div>
+    <div class="avatar" title="My Account">CB</div>
+  </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <a href="#">Home</a><span class="sep">›</span>
+  <span>My Team</span>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <div class="page-title">My Team</div>
+    <div class="page-subtitle">Curt Budd · Director, Product Operations</div>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary">Org Chart</button>
+    <button class="btn btn-primary">+ Hire Employee</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Direct Reports</div>
+      <div class="stat-value">6</div>
+      <div class="stat-meta">5 active · 1 on leave</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Requisitions</div>
+      <div class="stat-value">2</div>
+      <div class="stat-meta">1 in interview stage</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Actions</div>
+      <div class="stat-value">3</div>
+      <div class="stat-meta">2 approvals · 1 review</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Time Off This Week</div>
+      <div class="stat-value">1</div>
+      <div class="stat-meta">Priya Patel — Wed</div>
+    </div>
+  </div>
+
+  <!-- Team List -->
+  <div class="team-section">
+    <div class="section-header">
+      <div class="section-title">Direct Reports</div>
+      <div class="filter-bar">
+        <input type="text" placeholder="Search team...">
+        <select>
+          <option>All Status</option>
+          <option>Active</option>
+          <option>On Leave</option>
+        </select>
+      </div>
+    </div>
+
+    <table class="team">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Job Title</th>
+          <th>Department</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Emily Rodriguez - the one we'll click -->
+        <tr onclick="window.location.href='workday-terminate.html'" style="cursor:pointer;">
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-1">ER</div>
+              <div>
+                <div class="person-name">Emily Rodriguez</div>
+                <div class="person-meta">ID 100247 · emily.rodriguez@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Senior Product Manager</td>
+          <td>Product</td>
+          <td>San Francisco, CA</td>
+          <td><span class="status-pill status-active">Active</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger" onclick="event.stopPropagation(); window.location.href='workday-terminate.html'">Terminate</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-2">MK</div>
+              <div>
+                <div class="person-name">Marcus Kim</div>
+                <div class="person-meta">ID 100312 · marcus.kim@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Product Manager</td>
+          <td>Product</td>
+          <td>Austin, TX</td>
+          <td><span class="status-pill status-active">Active</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger">Terminate</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-3">PP</div>
+              <div>
+                <div class="person-name">Priya Patel</div>
+                <div class="person-meta">ID 100408 · priya.patel@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Product Analyst</td>
+          <td>Product</td>
+          <td>Boston, MA</td>
+          <td><span class="status-pill status-active">Active</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger">Terminate</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-4">DT</div>
+              <div>
+                <div class="person-name">Devon Taylor</div>
+                <div class="person-meta">ID 100517 · devon.taylor@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Senior UX Researcher</td>
+          <td>Product</td>
+          <td>Remote</td>
+          <td><span class="status-pill status-active">Active</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger">Terminate</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-5">JN</div>
+              <div>
+                <div class="person-name">Jamie Nguyen</div>
+                <div class="person-meta">ID 100623 · jamie.nguyen@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Product Designer</td>
+          <td>Product</td>
+          <td>San Francisco, CA</td>
+          <td><span class="status-pill status-leave">On Leave</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger">Terminate</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar-sm av-6">RA</div>
+              <div>
+                <div class="person-name">Raj Acharya</div>
+                <div class="person-meta">ID 100719 · raj.acharya@company.com</div>
+              </div>
+            </div>
+          </td>
+          <td>Associate Product Manager</td>
+          <td>Product</td>
+          <td>Chicago, IL</td>
+          <td><span class="status-pill status-active">Active</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="action-btn">View</button>
+              <button class="action-btn danger">Terminate</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

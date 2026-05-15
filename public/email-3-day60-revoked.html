@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Outlook — Your Tableau license has been revoked</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #faf9f8;
+    color: #252423;
+    font-size: 14px;
+  }
+
+  .ribbon {
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .ribbon .app-name { font-size: 14px; }
+  .ribbon .actions { display: flex; gap: 14px; margin-left: 24px; font-weight: 400; }
+  .ribbon .actions span { opacity: 0.9; cursor: pointer; }
+  .ribbon .user { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .ribbon .user .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #0078d4;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px;
+  }
+
+  .toolbar {
+    background: #fff; border-bottom: 1px solid #edebe9;
+    padding: 8px 24px; display: flex; gap: 6px; align-items: center;
+  }
+  .tb-btn { padding: 6px 12px; font-size: 12px; color: #323130; border-radius: 2px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .tb-btn:hover { background: #f3f2f1; }
+  .tb-btn .icon { font-size: 14px; }
+  .tb-divider { width: 1px; height: 20px; background: #edebe9; margin: 0 4px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: calc(100vh - 90px);
+  }
+  .folders {
+    background: #faf9f8;
+    border-right: 1px solid #edebe9;
+    padding: 16px 12px;
+    font-size: 13px;
+  }
+  .folder {
+    padding: 6px 12px; border-radius: 3px; cursor: pointer;
+    display: flex; justify-content: space-between;
+  }
+  .folder.active { background: #e1efff; font-weight: 600; color: #0078d4; }
+  .folder:hover:not(.active) { background: #f3f2f1; }
+  .folder .count { color: #888; font-weight: 400; font-size: 12px; }
+  .folder-section { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 12px 6px; }
+
+  .email { background: #fff; overflow-y: auto; }
+  .email-header { padding: 24px 32px 18px; border-bottom: 1px solid #edebe9; }
+  .subject { font-size: 21px; font-weight: 600; color: #252423; margin-bottom: 14px; }
+  .from-row { display: flex; align-items: center; gap: 12px; }
+  .from-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #f38b00 0%, #d97400 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .from-info { flex: 1; }
+  .from-name { font-weight: 600; font-size: 14px; }
+  .to { color: #605e5c; font-size: 12px; margin-top: 4px; }
+  .date { color: #605e5c; font-size: 12px; }
+
+  .body {
+    padding: 24px 32px 40px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #323130;
+    max-width: 720px;
+  }
+  .body p { margin-bottom: 14px; }
+  .body strong { color: #252423; }
+
+  .reclaim-banner {
+    background: linear-gradient(135deg, #1c4e9e 0%, #0875e1 100%);
+    color: #fff;
+    padding: 22px 24px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .reclaim-icon {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: rgba(255,255,255,0.18); display: flex;
+    align-items: center; justify-content: center; font-size: 22px;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .reclaim-text .top { font-size: 12px; opacity: 0.9; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .reclaim-text .bottom { font-size: 16px; font-weight: 600; }
+
+  .summary-card {
+    background: #f8f9fa;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 18px 0 24px;
+  }
+  .sum-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    padding: 7px 0;
+    border-bottom: 1px solid #ececec;
+    font-size: 13px;
+  }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-row .label { color: #605e5c; }
+  .sum-row .value { color: #252423; font-weight: 500; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e3f2fd;
+    color: #0d47a1;
+  }
+
+  .savings-callout {
+    background: #e8f5e9;
+    border-left: 4px solid #2e7d32;
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin: 20px 0;
+    font-size: 13px;
+    color: #1b5e20;
+  }
+  .savings-callout strong { font-size: 15px; }
+
+  .timeline {
+    margin: 20px 0;
+    background: #fafbfc;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    padding: 16px 22px;
+  }
+  .timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ececec;
+    font-size: 13px;
+  }
+  .timeline-step:last-child { border-bottom: none; }
+  .ts-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #2e7d32; color: #fff; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; flex-shrink: 0; font-weight: 700;
+  }
+  .ts-date { font-weight: 600; color: #252423; min-width: 110px; }
+  .ts-desc { color: #605e5c; }
+
+  .cta-row { display: flex; gap: 10px; margin: 18px 0; }
+  .cta {
+    display: inline-block;
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .signature {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edebe9;
+    color: #605e5c;
+    font-size: 12px;
+  }
+  .signature strong { color: #252423; }
+</style>
+</head>
+<body>
+
+<div class="ribbon">
+  <div class="app-name">Outlook</div>
+  <div class="actions">
+    <span>Home</span><span>View</span><span>Help</span>
+  </div>
+  <div class="user">
+    <span style="font-weight:400;">Marcus Kim</span>
+    <div class="avatar">MK</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="tb-btn"><span class="icon">↵</span>Reply</div>
+  <div class="tb-btn"><span class="icon">⇉</span>Reply All</div>
+  <div class="tb-btn"><span class="icon">↪</span>Forward</div>
+  <div class="tb-divider"></div>
+  <div class="tb-btn"><span class="icon">🗑</span>Delete</div>
+  <div class="tb-btn"><span class="icon">⚐</span>Flag</div>
+  <div class="tb-btn"><span class="icon">…</span>More</div>
+</div>
+
+<div class="layout">
+
+  <aside class="folders">
+    <div class="folder-section">Favorites</div>
+    <div class="folder active"><span>Inbox</span><span class="count">4</span></div>
+    <div class="folder"><span>Sent Items</span></div>
+    <div class="folder"><span>Drafts</span></div>
+    <div class="folder-section">Folders</div>
+    <div class="folder"><span>Inbox</span><span class="count">4</span></div>
+    <div class="folder"><span>Archive</span></div>
+    <div class="folder"><span>Conversation History</span></div>
+    <div class="folder"><span>Junk Email</span></div>
+    <div class="folder"><span>Deleted Items</span></div>
+  </aside>
+
+  <main class="email">
+
+    <header class="email-header">
+      <div class="subject">Your Tableau license has been revoked</div>
+      <div class="from-row">
+        <div class="from-avatar">EL</div>
+        <div class="from-info">
+          <div class="from-name">Elementum Workflow <span style="font-weight:400;color:#605e5c;">&lt;noreply@elementum.com&gt;</span></div>
+          <div class="to">To: Marcus Kim &lt;marcus.kim@company.com&gt;; Cc: Sara Lin (Tableau Admin), Curt Budd (Manager)</div>
+        </div>
+        <div class="date">Today, 6:00 AM</div>
+      </div>
+    </header>
+
+    <section class="body">
+
+      <div class="reclaim-banner">
+        <div class="reclaim-icon">↺</div>
+        <div class="reclaim-text">
+          <div class="top">License Reclaimed — Day 60 Inactivity Threshold</div>
+          <div class="bottom">Your Tableau Cloud license has been returned to the shared pool</div>
+        </div>
+      </div>
+
+      <p>Hi Marcus,</p>
+
+      <p>Your <strong>Tableau Cloud (Viewer)</strong> license was revoked this morning as part of our automated software license management policy. The license went unused for 60 consecutive days, including a 30-day warning period.</p>
+
+      <div class="summary-card">
+        <div class="sum-row">
+          <div class="label">Software</div>
+          <div class="value">Tableau Cloud (Viewer license)</div>
+        </div>
+        <div class="sum-row">
+          <div class="label">License Granted</div>
+          <div class="value">November 8, 2025</div>
+        </div>
+        <div class="sum-row">
+          <div class="label">Last Sign-in</div>
+          <div class="value">April 14, 2026</div>
+        </div>
+        <div class="sum-row">
+          <div class="label">Revocation Status</div>
+          <div class="value"><span class="pill">Completed</span> &nbsp; Returned to available pool</div>
+        </div>
+        <div class="sum-row">
+          <div class="label">Triggering Workflow</div>
+          <div class="value">Data Mine: app_activity_inactivity_60d</div>
+        </div>
+        <div class="sum-row">
+          <div class="label">Reclamation Record</div>
+          <div class="value">SLM-RVK-2026-01287</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-step">
+          <div class="ts-dot">✓</div>
+          <div class="ts-date">Apr 14, 2026</div>
+          <div class="ts-desc">Last recorded sign-in to Tableau Cloud (Okta SSO)</div>
+        </div>
+        <div class="timeline-step">
+          <div class="ts-dot">✓</div>
+          <div class="ts-date">May 15, 2026</div>
+          <div class="ts-desc">Day 30 — inactivity warning sent, license flagged</div>
+        </div>
+        <div class="timeline-step">
+          <div class="ts-dot">✓</div>
+          <div class="ts-date">Jun 14, 2026</div>
+          <div class="ts-desc">Day 60 — Elementum revoked Entra ID group membership and removed Tableau seat</div>
+        </div>
+        <div class="timeline-step">
+          <div class="ts-dot">✓</div>
+          <div class="ts-date">Jun 14, 2026</div>
+          <div class="ts-desc">License returned to available pool · Sara Lin (Tableau Admin) notified</div>
+        </div>
+      </div>
+
+      <div class="savings-callout">
+        <strong>License returned to the available pool.</strong><br>
+        Annualized savings: <strong>$420</strong> · Year-to-date reclaimed across organization: <strong>$184,250 (412 licenses)</strong>
+      </div>
+
+      <p><strong>If you need Tableau access in the future:</strong> Submit a new access request through the Elementum self-service portal. Requests for Viewer-tier licenses are typically provisioned within minutes.</p>
+
+      <div class="cta-row">
+        <a href="#" class="cta">Request Tableau Access →</a>
+      </div>
+
+      <p style="color:#605e5c; font-size:12px; margin-top:20px;">This action was taken under the company's software license management policy, which applies a 60-day inactivity threshold for all SaaS license categories. To request an exception or update your role's licensing requirements, contact your manager.</p>
+
+      <div class="signature">
+        This message was generated by an automated workflow in <strong>Elementum</strong>.<br>
+        Software License Management · Powered by Elementum Orchestration
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

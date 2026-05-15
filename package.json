@@ -1,0 +1,13 @@
+{
+  "name": "slm-demo-workday-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workday-style mock + Elementum webhook proxy for the Software License Management demo video.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  }
+}

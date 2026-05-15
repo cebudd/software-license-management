@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Workday — Terminate Employee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f5f5f5;
+    color: #2a2a2a;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Top Nav */
+  .topnav {
+    background: #1c1c1c;
+    color: #fff;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 3px solid #f38b00;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    color: #f38b00;
+    margin-right: 32px;
+  }
+  .logo span { color: #fff; font-weight: 400; }
+  .nav-search {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+  }
+  .nav-search input {
+    width: 100%;
+    height: 32px;
+    border-radius: 16px;
+    border: none;
+    padding: 0 12px 0 36px;
+    background: #2c2c2c;
+    color: #fff;
+    font-size: 13px;
+  }
+  .nav-search input::placeholder { color: #999; }
+  .nav-search::before {
+    content: "🔍";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  .nav-icons {
+    margin-left: auto;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .nav-icons div {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2c2c2c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .nav-icons .avatar {
+    background: #f38b00;
+    color: #1c1c1c;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    background: #fff;
+    padding: 12px 32px;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 12px;
+    color: #666;
+  }
+  .breadcrumb a { color: #0875e1; text-decoration: none; }
+  .breadcrumb .sep { margin: 0 6px; color: #999; }
+
+  /* Page Header */
+  .page-header {
+    background: #fff;
+    padding: 20px 32px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+  .page-title .badge {
+    display: inline-block;
+    background: #fff3e5;
+    color: #b85c00;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .page-actions { display: flex; gap: 8px; }
+
+  /* Main Layout */
+  .main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    padding: 20px 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Employee Card */
+  .emp-card {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    overflow: hidden;
+    align-self: start;
+  }
+  .emp-card-header {
+    padding: 24px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .emp-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, #f38b00 0%, #d97400 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 600;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px #e5e5e5;
+  }
+  .emp-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1c1c1c;
+    margin-bottom: 4px;
+  }
+  .emp-title {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .emp-id {
+    font-size: 11px;
+    color: #999;
+  }
+  .emp-card-body {
+    padding: 16px 20px;
+  }
+  .emp-detail {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .emp-detail:last-child { border-bottom: none; }
+  .emp-detail .label { color: #666; }
+  .emp-detail .value { color: #1c1c1c; font-weight: 500; text-align: right; }
+  .status-pill {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Form Section */
+  .form-section {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .form-tabs {
+    display: flex;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fafafa;
+  }
+  .form-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+  }
+  .form-tab.active {
+    color: #0875e1;
+    border-bottom-color: #0875e1;
+    background: #fff;
+  }
+  .form-body { padding: 24px 28px; }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1c1c1c;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e5e5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-field { display: flex; flex-direction: column; }
+  .form-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+  }
+  .form-field label .req { color: #d32f2f; margin-left: 2px; }
+  .form-field input[type="text"],
+  .form-field input[type="date"],
+  .form-field select,
+  .form-field textarea {
+    border: 1px solid #c5c5c5;
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: #1c1c1c;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: #0875e1;
+    box-shadow: 0 0 0 2px rgba(8,117,225,0.15);
+  }
+  .form-field textarea { resize: vertical; min-height: 80px; }
+  .form-field .hint {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+  }
+  .radio-group { display: flex; gap: 20px; padding-top: 4px; }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  /* Info banner */
+  .info-banner {
+    background: #fff8e1;
+    border-left: 4px solid #f38b00;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #5d4200;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .info-banner .icon { font-size: 16px; }
+
+  /* Footer actions */
+  .form-footer {
+    padding: 16px 28px;
+    background: #fafafa;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-secondary {
+    background: #fff;
+    color: #444;
+    border-color: #c5c5c5;
+  }
+  .btn-secondary:hover { background: #f5f5f5; }
+  .btn-primary {
+    background: #0875e1;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #0667c4; }
+  .btn-danger {
+    background: #d32f2f;
+    color: #fff;
+  }
+  .btn-danger:hover { background: #b71c1c; }
+
+  /* Confirmation modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 4px;
+    width: 480px;
+    max-width: 90%;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding: 18px 24px;
+    background: #1c1c1c;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-header .warn-icon {
+    width: 24px;
+    height: 24px;
+    background: #f38b00;
+    color: #1c1c1c;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  .modal-body { padding: 24px; font-size: 14px; color: #444; line-height: 1.6; }
+  .modal-body strong { color: #1c1c1c; }
+  .modal-footer {
+    padding: 14px 24px;
+    background: #fafafa;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Success state */
+  .success-state {
+    display: none;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  .success-state.active { display: block; }
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 32px;
+  }
+  .success-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1c1c1c;
+    margin-bottom: 8px;
+  }
+  .success-msg {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 24px;
+  }
+  .webhook-status {
+    background: #f5f5f5;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: #444;
+    text-align: left;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="logo">workday<span>.</span></div>
+  <div class="nav-search">
+    <input type="text" placeholder="Search...">
+  </div>
+  <div class="nav-icons">
+    <div title="Inbox">✉</div>
+    <div title="Notifications">🔔</div>
+    <div title="Help">?</div>
+    <div class="avatar" title="My Account">CB</div>
+  </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <a href="#">Home</a><span class="sep">›</span>
+  <a href="#">My Team</a><span class="sep">›</span>
+  <a href="#">Emily Rodriguez</a><span class="sep">›</span>
+  <span>Terminate Employee</span>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <div class="page-title">
+      Terminate Employee
+      <span class="badge">Action Required</span>
+    </div>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary">View Worker Profile</button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- Employee Card -->
+  <aside class="emp-card">
+    <div class="emp-card-header">
+      <div class="emp-photo">ER</div>
+      <div class="emp-name">Emily Rodriguez</div>
+      <div class="emp-title">Senior Product Manager</div>
+      <div class="emp-id">Employee ID: 100247</div>
+    </div>
+    <div class="emp-card-body">
+      <div class="emp-detail">
+        <span class="label">Status</span>
+        <span class="value"><span class="status-pill">Active</span></span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Department</span>
+        <span class="value">Product</span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Manager</span>
+        <span class="value">David Chen</span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Location</span>
+        <span class="value">San Francisco, CA</span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Hire Date</span>
+        <span class="value">March 15, 2021</span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Tenure</span>
+        <span class="value">5 yrs, 2 mos</span>
+      </div>
+      <div class="emp-detail">
+        <span class="label">Email</span>
+        <span class="value" style="font-size:11px;">emily.rodriguez@company.com</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Form -->
+  <section class="form-section" id="form-section">
+    <div class="form-tabs">
+      <div class="form-tab active">Termination Details</div>
+      <div class="form-tab">Compensation</div>
+      <div class="form-tab">Attachments</div>
+    </div>
+
+    <div class="form-body" id="form-body">
+      <div class="info-banner">
+        <span class="icon">⚠</span>
+        <div>
+          <strong>Important:</strong> Submitting this form will initiate the off-boarding workflow, including IT access revocation, software license deprovisioning, and final payroll processing.
+        </div>
+      </div>
+
+      <div class="section-title">Termination Information</div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Termination Date<span class="req">*</span></label>
+          <input type="date" id="term-date" value="2026-05-29">
+          <span class="hint">Last day employee is on payroll</span>
+        </div>
+        <div class="form-field">
+          <label>Last Day of Work<span class="req">*</span></label>
+          <input type="date" id="last-day" value="2026-05-29">
+          <span class="hint">Last day employee performs duties</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Termination Type<span class="req">*</span></label>
+          <select id="term-type">
+            <option>Voluntary</option>
+            <option>Involuntary</option>
+            <option>Retirement</option>
+            <option>End of Contract</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Primary Reason<span class="req">*</span></label>
+          <select id="term-reason">
+            <option>Resignation - Career Opportunity</option>
+            <option>Resignation - Personal Reasons</option>
+            <option>Resignation - Relocation</option>
+            <option>Performance</option>
+            <option>Reduction in Force</option>
+            <option>Job Abandonment</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Eligible for Rehire</label>
+          <div class="radio-group">
+            <label><input type="radio" name="rehire" checked> Yes</label>
+            <label><input type="radio" name="rehire"> No</label>
+            <label><input type="radio" name="rehire"> To Be Determined</label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Regrettable Loss</label>
+          <div class="radio-group">
+            <label><input type="radio" name="regret" checked> Yes</label>
+            <label><input type="radio" name="regret"> No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:28px;">Off-boarding Notes</div>
+
+      <div class="form-row single">
+        <div class="form-field">
+          <label>Notes / Comments</label>
+          <textarea id="notes" placeholder="Enter any additional context for the off-boarding team...">Emily has accepted a Director of Product role at another company. Excellent performer — should be flagged as regrettable loss. Knowledge transfer with Marcus and Priya scheduled this week.</textarea>
+        </div>
+      </div>
+
+      <div class="form-row single">
+        <div class="form-field">
+          <label>Exit Interview Scheduled</label>
+          <div class="radio-group">
+            <label><input type="radio" name="exit" checked> Yes — May 28, 2026</label>
+            <label><input type="radio" name="exit"> No</label>
+            <label><input type="radio" name="exit"> Declined by Employee</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success State -->
+    <div class="success-state" id="success-state">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Termination Submitted</div>
+      <div class="success-msg">Off-boarding workflow has been initiated for <strong>Emily Rodriguez</strong>.</div>
+      <div class="webhook-status" id="webhook-status">
+        <div style="color:#888;">Webhook to Elementum:</div>
+        <div id="webhook-line-1" style="margin-top:6px;">Preparing request…</div>
+        <div id="webhook-line-2" style="margin-top:6px;color:#666;"></div>
+      </div>
+    </div>
+
+    <div class="form-footer" id="form-footer">
+      <button class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
+      <button class="btn btn-secondary">Save as Draft</button>
+      <button class="btn btn-danger" onclick="openConfirm()">Submit Termination</button>
+    </div>
+  </section>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="warn-icon">!</div>
+      <div>Confirm Termination</div>
+    </div>
+    <div class="modal-body">
+      You are about to terminate <strong>Emily Rodriguez</strong> effective <strong>May 29, 2026</strong>.
+      <br><br>
+      This action will trigger the off-boarding workflow, including IT system deprovisioning, software license revocation, and final payroll processing.
+      <br><br>
+      This action cannot be undone from this screen.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" onclick="submitTermination()">Yes, Terminate Employee</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // The browser calls a same-origin endpoint (/api/trigger-offboarding)
+  // on Vercel. The serverless function does the OAuth client-credentials
+  // exchange with Elementum and then fires the create_offboarding webhook.
+  // No CORS issues; no secrets in the browser.
+  // ============================================================
+  const TRIGGER_ENDPOINT = "/api/trigger-offboarding";
+  const EMPLOYEE_EMAIL = "emily.rodriguez@company.com";
+
+  function openConfirm() {
+    document.getElementById('confirm-modal').classList.add('active');
+  }
+  function closeConfirm() {
+    document.getElementById('confirm-modal').classList.remove('active');
+  }
+
+  function showSuccessState() {
+    document.getElementById('form-body').style.display = 'none';
+    document.getElementById('form-footer').style.display = 'none';
+    document.getElementById('success-state').classList.add('active');
+  }
+
+  function setWebhookLine(id, html, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = html;
+    if (color) el.style.color = color;
+  }
+
+  async function submitTermination() {
+    closeConfirm();
+    showSuccessState();
+
+    const payload = { email: EMPLOYEE_EMAIL };
+
+    setWebhookLine('webhook-line-1', '→ POST ' + TRIGGER_ENDPOINT, '#444');
+    setWebhookLine('webhook-line-2', 'Authenticating with Elementum and firing create_offboarding…', '#888');
+
+    try {
+      const resp = await fetch(TRIGGER_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await resp.json().catch(() => ({}));
+      console.log("Proxy response:", resp.status, result);
+
+      if (resp.ok && result.ok) {
+        const execId = result.executionId || "unknown";
+        setWebhookLine(
+          'webhook-line-2',
+          '✓ HTTP ' + resp.status + ' • Workflow started • execution id: ' + execId,
+          '#2e7d32'
+        );
+      } else {
+        const stage = result.stage ? '[' + result.stage + '] ' : '';
+        const errMsg = result.error || ('HTTP ' + resp.status);
+        setWebhookLine(
+          'webhook-line-2',
+          '⚠ ' + stage + errMsg + ' — see browser console for details.',
+          '#b85c00'
+        );
+      }
+    } catch (err) {
+      console.error("Trigger endpoint failed:", err);
+      setWebhookLine(
+        'webhook-line-2',
+        '⚠ Network error: ' + err.message + ' — is the Vercel function deployed?',
+        '#b85c00'
+      );
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Outlook — Action required: Tableau license inactivity</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #faf9f8;
+    color: #252423;
+    font-size: 14px;
+  }
+
+  .ribbon {
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .ribbon .app-name { font-size: 14px; }
+  .ribbon .actions { display: flex; gap: 14px; margin-left: 24px; font-weight: 400; }
+  .ribbon .actions span { opacity: 0.9; cursor: pointer; }
+  .ribbon .user { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .ribbon .user .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #0078d4;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px;
+  }
+
+  .toolbar {
+    background: #fff; border-bottom: 1px solid #edebe9;
+    padding: 8px 24px; display: flex; gap: 6px; align-items: center;
+  }
+  .tb-btn { padding: 6px 12px; font-size: 12px; color: #323130; border-radius: 2px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .tb-btn:hover { background: #f3f2f1; }
+  .tb-btn .icon { font-size: 14px; }
+  .tb-divider { width: 1px; height: 20px; background: #edebe9; margin: 0 4px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: calc(100vh - 90px);
+  }
+  .folders {
+    background: #faf9f8;
+    border-right: 1px solid #edebe9;
+    padding: 16px 12px;
+    font-size: 13px;
+  }
+  .folder {
+    padding: 6px 12px; border-radius: 3px; cursor: pointer;
+    display: flex; justify-content: space-between;
+  }
+  .folder.active { background: #e1efff; font-weight: 600; color: #0078d4; }
+  .folder:hover:not(.active) { background: #f3f2f1; }
+  .folder .count { color: #888; font-weight: 400; font-size: 12px; }
+  .folder-section { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 12px 6px; }
+
+  .email { background: #fff; overflow-y: auto; }
+  .email-header { padding: 24px 32px 18px; border-bottom: 1px solid #edebe9; }
+  .subject { font-size: 21px; font-weight: 600; color: #252423; margin-bottom: 14px; }
+  .from-row { display: flex; align-items: center; gap: 12px; }
+  .from-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #f38b00 0%, #d97400 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .from-info { flex: 1; }
+  .from-name { font-weight: 600; font-size: 14px; }
+  .to { color: #605e5c; font-size: 12px; margin-top: 4px; }
+  .date { color: #605e5c; font-size: 12px; }
+
+  .body {
+    padding: 24px 32px 40px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #323130;
+    max-width: 720px;
+  }
+  .body p { margin-bottom: 14px; }
+  .body strong { color: #252423; }
+
+  /* Warning banner */
+  .warn-banner {
+    background: linear-gradient(135deg, #b85c00 0%, #f38b00 100%);
+    color: #fff;
+    padding: 22px 24px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .warn-icon {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: rgba(255,255,255,0.18); display: flex;
+    align-items: center; justify-content: center; font-size: 26px;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .warn-text .top { font-size: 12px; opacity: 0.9; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .warn-text .bottom { font-size: 16px; font-weight: 600; }
+
+  .activity-card {
+    background: #fff7e6;
+    border: 1px solid #f1d091;
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 18px 0 24px;
+  }
+  .act-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    padding: 7px 0;
+    border-bottom: 1px solid #f1d091;
+    font-size: 13px;
+  }
+  .act-row:last-child { border-bottom: none; }
+  .act-row .label { color: #855900; }
+  .act-row .value { color: #3d2900; font-weight: 500; }
+  .countdown {
+    background: #fff;
+    color: #b85c00;
+    border: 2px solid #f38b00;
+    border-radius: 4px;
+    padding: 12px 16px;
+    text-align: center;
+    margin: 20px 0;
+    font-weight: 600;
+  }
+  .countdown .big { font-size: 32px; line-height: 1; margin: 4px 0; color: #b85c00; }
+  .countdown .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #855900; }
+
+  .cta-row { display: flex; gap: 10px; margin: 18px 0; }
+  .cta {
+    display: inline-block;
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cta-secondary {
+    background: #fff;
+    color: #323130;
+    border: 1px solid #c5c5c5;
+    padding: 10px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .signature {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edebe9;
+    color: #605e5c;
+    font-size: 12px;
+  }
+  .signature strong { color: #252423; }
+</style>
+</head>
+<body>
+
+<div class="ribbon">
+  <div class="app-name">Outlook</div>
+  <div class="actions">
+    <span>Home</span><span>View</span><span>Help</span>
+  </div>
+  <div class="user">
+    <span style="font-weight:400;">Marcus Kim</span>
+    <div class="avatar">MK</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="tb-btn"><span class="icon">↵</span>Reply</div>
+  <div class="tb-btn"><span class="icon">⇉</span>Reply All</div>
+  <div class="tb-btn"><span class="icon">↪</span>Forward</div>
+  <div class="tb-divider"></div>
+  <div class="tb-btn"><span class="icon">🗑</span>Delete</div>
+  <div class="tb-btn"><span class="icon">⚐</span>Flag</div>
+  <div class="tb-btn"><span class="icon">…</span>More</div>
+</div>
+
+<div class="layout">
+
+  <aside class="folders">
+    <div class="folder-section">Favorites</div>
+    <div class="folder active"><span>Inbox</span><span class="count">8</span></div>
+    <div class="folder"><span>Sent Items</span></div>
+    <div class="folder"><span>Drafts</span><span class="count">1</span></div>
+    <div class="folder-section">Folders</div>
+    <div class="folder"><span>Inbox</span><span class="count">8</span></div>
+    <div class="folder"><span>Archive</span></div>
+    <div class="folder"><span>Conversation History</span></div>
+    <div class="folder"><span>Junk Email</span></div>
+    <div class="folder"><span>Deleted Items</span></div>
+  </aside>
+
+  <main class="email">
+
+    <header class="email-header">
+      <div class="subject">Action required: Your Tableau license will be revoked in 30 days</div>
+      <div class="from-row">
+        <div class="from-avatar">EL</div>
+        <div class="from-info">
+          <div class="from-name">Elementum Workflow <span style="font-weight:400;color:#605e5c;">&lt;noreply@elementum.com&gt;</span></div>
+          <div class="to">To: Marcus Kim &lt;marcus.kim@company.com&gt;</div>
+        </div>
+        <div class="date">Today, 8:02 AM</div>
+      </div>
+    </header>
+
+    <section class="body">
+
+      <div class="warn-banner">
+        <div class="warn-icon">!</div>
+        <div class="warn-text">
+          <div class="top">License Inactivity Notice — Day 30 of 60</div>
+          <div class="bottom">Your Tableau license will be revoked in 30 days unless you take action</div>
+        </div>
+      </div>
+
+      <p>Hi Marcus,</p>
+
+      <p>We noticed you haven't signed into <strong>Tableau Cloud</strong> in the last 30 days. As part of our software license management policy, licenses that go unused for 60 days are automatically reclaimed and returned to the available pool.</p>
+
+      <div class="activity-card">
+        <div class="act-row">
+          <div class="label">Software</div>
+          <div class="value">Tableau Cloud (Viewer license)</div>
+        </div>
+        <div class="act-row">
+          <div class="label">License Granted</div>
+          <div class="value">November 8, 2025</div>
+        </div>
+        <div class="act-row">
+          <div class="label">Last Sign-in</div>
+          <div class="value" style="color:#b85c00;">April 14, 2026 (31 days ago)</div>
+        </div>
+        <div class="act-row">
+          <div class="label">Activity Source</div>
+          <div class="value">Okta SSO · Zscaler logs</div>
+        </div>
+        <div class="act-row">
+          <div class="label">Auto-revocation Date</div>
+          <div class="value" style="color:#b85c00;font-weight:600;">June 14, 2026</div>
+        </div>
+        <div class="act-row">
+          <div class="label">Annual License Cost</div>
+          <div class="value">$420 / year</div>
+        </div>
+      </div>
+
+      <div class="countdown">
+        <div class="label">Days Until Auto-Revocation</div>
+        <div class="big">30</div>
+        <div class="label">Sign in once to reset this timer</div>
+      </div>
+
+      <p><strong>To keep your Tableau license:</strong> Sign in to Tableau Cloud at least once in the next 30 days. A single session of normal use is enough to reset the inactivity counter.</p>
+
+      <p><strong>If you no longer need this license:</strong> No action needed — it will be automatically reclaimed and made available to a teammate who can use it.</p>
+
+      <div class="cta-row">
+        <a href="#" class="cta">Sign in to Tableau →</a>
+        <a href="#" class="cta-secondary">Release my license now</a>
+      </div>
+
+      <p style="color:#605e5c; font-size:12px; margin-top:20px;">If you believe you're receiving this in error, or your role requires the license even with infrequent use, contact your manager (Curt Budd) or reply to this email to open a ticket.</p>
+
+      <div class="signature">
+        This message was generated by an automated workflow in <strong>Elementum</strong>.<br>
+        Software License Management · Activity-based reclamation policy
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

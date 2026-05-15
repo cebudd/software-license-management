@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Outlook — New Tableau license provisioned</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #faf9f8;
+    color: #252423;
+    font-size: 14px;
+  }
+
+  /* Outlook chrome */
+  .ribbon {
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .ribbon .app-name { font-size: 14px; }
+  .ribbon .actions { display: flex; gap: 14px; margin-left: 24px; font-weight: 400; }
+  .ribbon .actions span { opacity: 0.9; cursor: pointer; }
+  .ribbon .user {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+  }
+  .ribbon .user .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #0078d4;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px;
+  }
+
+  .toolbar {
+    background: #fff;
+    border-bottom: 1px solid #edebe9;
+    padding: 8px 24px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .tb-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #323130;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tb-btn:hover { background: #f3f2f1; }
+  .tb-btn .icon { font-size: 14px; }
+  .tb-divider { width: 1px; height: 20px; background: #edebe9; margin: 0 4px; }
+
+  /* Email layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: calc(100vh - 90px);
+  }
+  .folders {
+    background: #faf9f8;
+    border-right: 1px solid #edebe9;
+    padding: 16px 12px;
+    font-size: 13px;
+  }
+  .folder {
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .folder.active { background: #e1efff; font-weight: 600; color: #0078d4; }
+  .folder:hover:not(.active) { background: #f3f2f1; }
+  .folder .count { color: #888; font-weight: 400; font-size: 12px; }
+  .folder-section { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 12px 6px; }
+
+  .email {
+    background: #fff;
+    overflow-y: auto;
+  }
+  .email-header {
+    padding: 24px 32px 18px;
+    border-bottom: 1px solid #edebe9;
+  }
+  .subject {
+    font-size: 21px;
+    font-weight: 600;
+    color: #252423;
+    margin-bottom: 14px;
+  }
+  .from-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .from-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #f38b00 0%, #d97400 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .from-info { flex: 1; }
+  .from-name { font-weight: 600; font-size: 14px; }
+  .from-email { color: #605e5c; font-size: 12px; }
+  .to { color: #605e5c; font-size: 12px; margin-top: 4px; }
+  .date { color: #605e5c; font-size: 12px; }
+
+  /* Body */
+  .body {
+    padding: 24px 32px 40px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #323130;
+    max-width: 720px;
+  }
+  .body p { margin-bottom: 14px; }
+  .body strong { color: #252423; }
+
+  /* Branded card */
+  .brand-banner {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0875e1 100%);
+    color: #fff;
+    padding: 22px 24px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-icon {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: rgba(255,255,255,0.15); display: flex;
+    align-items: center; justify-content: center; font-size: 22px;
+    flex-shrink: 0;
+  }
+  .brand-text .top { font-size: 12px; opacity: 0.85; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .brand-text .bottom { font-size: 16px; font-weight: 600; }
+
+  .request-card {
+    background: #f8f9fa;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 18px 0 24px;
+  }
+  .req-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    padding: 7px 0;
+    border-bottom: 1px solid #ececec;
+    font-size: 13px;
+  }
+  .req-row:last-child { border-bottom: none; }
+  .req-row .label { color: #605e5c; }
+  .req-row .value { color: #252423; font-weight: 500; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .cta {
+    display: inline-block;
+    background: #0078d4;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0;
+  }
+
+  .signature {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edebe9;
+    color: #605e5c;
+    font-size: 12px;
+  }
+  .signature strong { color: #252423; }
+</style>
+</head>
+<body>
+
+<!-- Outlook ribbon -->
+<div class="ribbon">
+  <div class="app-name">Outlook</div>
+  <div class="actions">
+    <span>Home</span><span>View</span><span>Help</span>
+  </div>
+  <div class="user">
+    <span style="font-weight:400;">Sara Lin</span>
+    <div class="avatar">SL</div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="tb-btn"><span class="icon">↵</span>Reply</div>
+  <div class="tb-btn"><span class="icon">⇉</span>Reply All</div>
+  <div class="tb-btn"><span class="icon">↪</span>Forward</div>
+  <div class="tb-divider"></div>
+  <div class="tb-btn"><span class="icon">🗑</span>Delete</div>
+  <div class="tb-btn"><span class="icon">⚐</span>Flag</div>
+  <div class="tb-btn"><span class="icon">…</span>More</div>
+</div>
+
+<!-- Email layout -->
+<div class="layout">
+
+  <aside class="folders">
+    <div class="folder-section">Favorites</div>
+    <div class="folder active">
+      <span>Inbox</span>
+      <span class="count">12</span>
+    </div>
+    <div class="folder"><span>Sent Items</span></div>
+    <div class="folder"><span>Drafts</span><span class="count">3</span></div>
+    <div class="folder-section">Folders</div>
+    <div class="folder"><span>Inbox</span><span class="count">12</span></div>
+    <div class="folder"><span>Archive</span></div>
+    <div class="folder"><span>Conversation History</span></div>
+    <div class="folder"><span>Junk Email</span></div>
+    <div class="folder"><span>Deleted Items</span></div>
+  </aside>
+
+  <main class="email">
+
+    <header class="email-header">
+      <div class="subject">New Tableau Viewer license provisioned — Priya Patel</div>
+      <div class="from-row">
+        <div class="from-avatar">EL</div>
+        <div class="from-info">
+          <div class="from-name">Elementum Workflow <span style="font-weight:400;color:#605e5c;">&lt;noreply@elementum.com&gt;</span></div>
+          <div class="to">To: Sara Lin (Tableau Administrator); IT Operations</div>
+        </div>
+        <div class="date">Today, 2:14 PM</div>
+      </div>
+    </header>
+
+    <section class="body">
+
+      <div class="brand-banner">
+        <div class="brand-icon">✓</div>
+        <div class="brand-text">
+          <div class="top">Software License Management</div>
+          <div class="bottom">A new Tableau Viewer license has been provisioned</div>
+        </div>
+      </div>
+
+      <p>Hi Sara,</p>
+
+      <p>This is an automated notification from the Elementum software license management workflow. A new Tableau Viewer license has been provisioned to a user in your environment. No action is required from you — the request met your team's auto-approval policy for Viewer-tier access.</p>
+
+      <div class="request-card">
+        <div class="req-row">
+          <div class="label">Request ID</div>
+          <div class="value">SLM-REQ-2026-04812</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Requester</div>
+          <div class="value">Priya Patel · priya.patel@company.com</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Department</div>
+          <div class="value">Product · reports to Curt Budd</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Software</div>
+          <div class="value">Tableau Cloud</div>
+        </div>
+        <div class="req-row">
+          <div class="label">License Type</div>
+          <div class="value">Viewer</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Justification</div>
+          <div class="value">"Need to view product analytics dashboards shared by the analytics team for upcoming QBR."</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Approval Path</div>
+          <div class="value"><span class="pill">Auto-approved</span> &nbsp; Viewer tier under 25-user threshold</div>
+        </div>
+        <div class="req-row">
+          <div class="label">Licenses Remaining</div>
+          <div class="value">21 of 50 Viewer seats available</div>
+        </div>
+      </div>
+
+      <p><strong>What happens next:</strong> Priya has been added to the appropriate Entra ID group and notified that her Tableau access is active. The license assignment has been recorded in the Elementum license inventory and tied back to this request for audit purposes.</p>
+
+      <a href="#" class="cta">View Request in Elementum →</a>
+
+      <div class="signature">
+        This message was generated by an automated workflow in <strong>Elementum</strong>.<br>
+        Software License Management · Powered by Elementum Orchestration<br>
+        If you believe this license was provisioned in error, click <a href="#" style="color:#0078d4;">here</a> to revoke.
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
